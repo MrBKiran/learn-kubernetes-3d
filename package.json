@@ -1,0 +1,33 @@
+{
+  "name": "kubernetes-in-3d",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Learn Kubernetes from beginner to professional through 3D lessons and labs",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:single": "vite build --mode single",
+    "preview": "vite preview",
+    "check": "tsc --noEmit",
+    "check:docs": "node scripts/check-docs-links.mjs",
+    "check:labs": "vite build --ssr scripts/check-labs.ts --outDir node_modules/.labs --logLevel error && node node_modules/.labs/check-labs.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.2",
+    "@fontsource-variable/red-hat-mono": "^6.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}
