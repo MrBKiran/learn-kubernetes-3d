@@ -1,0 +1,153 @@
+{
+  "levels": [{"id": "beginner", "title": "Beginner"}, {"id": "intermediate", "title": "Intermediate"}, {"id": "professional", "title": "Professional"}],
+  "modules": [
+    {"id": "zero", "level": "beginner", "title": "Start from zero", "lessons": [
+      {"id": "what-is-a-container", "title": "What a container is", "docs": ["/docs/concepts/containers/", "/docs/concepts/overview/"]},
+      {"id": "what-is-an-image", "title": "What an image is", "docs": ["/docs/concepts/containers/images/"]},
+      {"id": "many-machines", "title": "The trouble with many containers", "docs": ["/docs/concepts/overview/"]},
+      {"id": "what-is-kubernetes", "title": "What Kubernetes is", "docs": ["/docs/concepts/overview/"]},
+      {"id": "what-is-a-cluster", "title": "A cluster and its nodes", "docs": ["/docs/concepts/architecture/", "/docs/concepts/architecture/nodes/"]},
+      {"id": "what-is-a-pod", "title": "What a Pod is", "docs": ["/docs/concepts/workloads/pods/"]},
+      {"id": "what-is-a-manifest", "title": "A manifest, written in YAML", "docs": ["/docs/concepts/overview/working-with-objects/"]},
+      {"id": "desired-state", "title": "Say what you want, not how", "docs": ["/docs/concepts/architecture/controller/"]},
+      {"id": "what-is-kubectl", "title": "What kubectl is", "docs": ["/docs/reference/kubectl/"]},
+      {"id": "what-is-a-deployment", "title": "What a Deployment is", "docs": ["/docs/concepts/workloads/controllers/deployment/"]},
+      {"id": "what-is-a-service", "title": "What a Service is", "docs": ["/docs/concepts/services-networking/service/"]},
+      {"id": "the-whole-picture", "title": "The whole picture", "docs": ["/docs/concepts/overview/", "/docs/concepts/architecture/"]}
+    ]},
+    {"id": "start", "level": "beginner", "title": "Your first app", "lessons": [
+      {"id": "create-a-cluster", "title": "Meet your cluster", "docs": ["/docs/tutorials/kubernetes-basics/create-cluster/cluster-intro/", "/docs/tasks/tools/"]},
+      {"id": "first-deployment", "title": "Put an app on it", "docs": ["/docs/tutorials/kubernetes-basics/deploy-app/deploy-intro/"]},
+      {"id": "explore-the-app", "title": "Look inside", "docs": ["/docs/tutorials/kubernetes-basics/explore/explore-intro/"]},
+      {"id": "expose-the-app", "title": "Let others reach it", "docs": ["/docs/tutorials/kubernetes-basics/expose/expose-intro/"]},
+      {"id": "scale-the-app", "title": "Run more copies", "docs": ["/docs/tutorials/kubernetes-basics/scale/scale-intro/"]},
+      {"id": "update-the-app", "title": "Change the version", "docs": ["/docs/tutorials/kubernetes-basics/update/update-intro/"]},
+      {"id": "clean-up", "title": "Take things down", "docs": ["/docs/reference/kubectl/generated/kubectl_delete/", "/docs/concepts/architecture/garbage-collection/"]}
+    ]},
+    {"id": "architecture", "level": "beginner", "title": "How a cluster works", "lessons": [
+      {"id": "control-plane", "title": "The control plane", "docs": ["/docs/concepts/architecture/", "/docs/concepts/overview/components/"]},
+      {"id": "api-server", "title": "The API server", "docs": ["/docs/concepts/overview/kubernetes-api/"]},
+      {"id": "etcd", "title": "etcd, the memory of the cluster", "docs": ["/docs/concepts/architecture/"]},
+      {"id": "scheduler", "title": "The scheduler", "docs": ["/docs/concepts/scheduling-eviction/kube-scheduler/"]},
+      {"id": "controllers", "title": "Controllers", "docs": ["/docs/concepts/architecture/controller/"]},
+      {"id": "kubelet", "title": "The kubelet", "docs": ["/docs/reference/command-line-tools-reference/kubelet/", "/docs/concepts/architecture/nodes/"]},
+      {"id": "container-runtime", "title": "The container runtime", "docs": ["/docs/concepts/containers/cri/", "/docs/concepts/containers/runtime-class/"]},
+      {"id": "kube-proxy-and-dns", "title": "kube-proxy and cluster DNS", "docs": ["/docs/concepts/architecture/", "/docs/concepts/services-networking/dns-pod-service/"]},
+      {"id": "life-of-a-request", "title": "From one command to a running Pod", "docs": ["/docs/concepts/architecture/", "/docs/concepts/scheduling-eviction/kube-scheduler/"]}
+    ]},
+    {"id": "objects", "level": "beginner", "title": "Working with objects", "lessons": [
+      {"id": "spec-and-status", "title": "Spec and status", "docs": ["/docs/concepts/overview/working-with-objects/"]},
+      {"id": "names-and-ids", "title": "Names and UIDs", "docs": ["/docs/concepts/overview/working-with-objects/names/"]},
+      {"id": "labels-and-selectors", "title": "Labels and selectors", "docs": ["/docs/concepts/overview/working-with-objects/labels/"]},
+      {"id": "annotations", "title": "Annotations", "docs": ["/docs/concepts/overview/working-with-objects/annotations/"]},
+      {"id": "namespaces", "title": "Namespaces", "docs": ["/docs/concepts/overview/working-with-objects/namespaces/"]},
+      {"id": "imperative-and-declarative", "title": "Two ways to give orders", "docs": ["/docs/concepts/overview/working-with-objects/object-management/"]},
+      {"id": "kubectl-apply", "title": "How apply works", "docs": ["/docs/tasks/manage-kubernetes-objects/declarative-config/"]},
+      {"id": "reading-output", "title": "Reading what kubectl prints", "docs": ["/docs/reference/kubectl/jsonpath/", "/docs/reference/kubectl/"]},
+      {"id": "explore-the-api", "title": "Ask the cluster about itself", "docs": ["/docs/reference/kubectl/generated/kubectl_explain/", "/docs/reference/kubectl/generated/kubectl_api-resources/"]}
+    ]},
+    {"id": "pods", "level": "beginner", "title": "Pods in detail", "lessons": [
+      {"id": "pod-lifecycle", "title": "The life of a Pod", "docs": ["/docs/concepts/workloads/pods/pod-lifecycle/"]},
+      {"id": "restart-policy", "title": "When a container stops", "docs": ["/docs/concepts/workloads/pods/pod-lifecycle/"]},
+      {"id": "init-containers", "title": "Init containers", "docs": ["/docs/concepts/workloads/pods/init-containers/"]},
+      {"id": "sidecar-containers", "title": "Sidecar containers", "docs": ["/docs/concepts/workloads/pods/sidecar-containers/"]},
+      {"id": "sharing-in-a-pod", "title": "What containers in a Pod share", "docs": ["/docs/concepts/workloads/pods/", "/docs/tasks/access-application-cluster/communicate-containers-same-pod-shared-volume/"]},
+      {"id": "liveness-probes", "title": "Liveness probes", "docs": ["/docs/concepts/workloads/pods/probes/", "/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/"]},
+      {"id": "readiness-probes", "title": "Readiness probes", "docs": ["/docs/concepts/workloads/pods/probes/"]},
+      {"id": "startup-probes", "title": "Startup probes", "docs": ["/docs/concepts/workloads/pods/probes/"]},
+      {"id": "pod-termination", "title": "Stopping a Pod cleanly", "docs": ["/docs/concepts/workloads/pods/pod-lifecycle/", "/docs/concepts/containers/container-lifecycle-hooks/"]},
+      {"id": "static-pods", "title": "Static Pods", "docs": ["/docs/tasks/configure-pod-container/static-pod/"]},
+      {"id": "debugging-pods", "title": "When a Pod will not run", "docs": ["/docs/tasks/debug/debug-application/debug-pods/", "/docs/tasks/debug/debug-application/debug-running-pod/"]}
+    ]},
+    {"id": "workloads", "level": "intermediate", "title": "Workloads", "lessons": [
+      {"id": "replicasets", "title": "ReplicaSets", "docs": ["/docs/concepts/workloads/controllers/replicaset/"]},
+      {"id": "deployments", "title": "Deployments in depth", "docs": ["/docs/concepts/workloads/controllers/deployment/"]},
+      {"id": "rolling-updates", "title": "Controlling a rolling update", "docs": ["/docs/concepts/workloads/controllers/deployment/"]},
+      {"id": "rollbacks", "title": "Going back", "docs": ["/docs/concepts/workloads/controllers/deployment/"]},
+      {"id": "statefulsets", "title": "StatefulSets", "docs": ["/docs/concepts/workloads/controllers/statefulset/"]},
+      {"id": "daemonsets", "title": "DaemonSets", "docs": ["/docs/concepts/workloads/controllers/daemonset/"]},
+      {"id": "jobs", "title": "Jobs", "docs": ["/docs/concepts/workloads/controllers/job/"]},
+      {"id": "cronjobs", "title": "CronJobs", "docs": ["/docs/concepts/workloads/controllers/cron-jobs/"]},
+      {"id": "owners-and-cleanup", "title": "Owners and cleanup", "docs": ["/docs/concepts/architecture/garbage-collection/", "/docs/concepts/overview/working-with-objects/owners-dependents/"]},
+      {"id": "canary-releases", "title": "Trying a new version on a few", "docs": ["/docs/concepts/workloads/management/"]}
+    ]},
+    {"id": "networking", "level": "intermediate", "title": "Networking", "lessons": [
+      {"id": "network-model", "title": "The network rules of a cluster", "docs": ["/docs/concepts/services-networking/"]},
+      {"id": "clusterip-services", "title": "Services and their virtual address", "docs": ["/docs/concepts/services-networking/service/"]},
+      {"id": "endpointslices", "title": "EndpointSlices", "docs": ["/docs/concepts/services-networking/endpoint-slices/"]},
+      {"id": "cluster-dns", "title": "Finding Services by name", "docs": ["/docs/concepts/services-networking/dns-pod-service/"]},
+      {"id": "service-types", "title": "NodePort and LoadBalancer", "docs": ["/docs/concepts/services-networking/service/"]},
+      {"id": "headless-services", "title": "Headless Services", "docs": ["/docs/concepts/services-networking/service/"]},
+      {"id": "ingress", "title": "Ingress", "docs": ["/docs/concepts/services-networking/ingress/", "/docs/concepts/services-networking/ingress-controllers/"]},
+      {"id": "gateway-api", "title": "Gateway API", "docs": ["/docs/concepts/services-networking/gateway/"]},
+      {"id": "network-policies", "title": "Network policies", "docs": ["/docs/concepts/services-networking/network-policies/"]},
+      {"id": "traffic-policies", "title": "Keeping traffic close", "docs": ["/docs/concepts/services-networking/service-traffic-policy/", "/docs/concepts/services-networking/topology-aware-routing/"]}
+    ]},
+    {"id": "config", "level": "intermediate", "title": "Settings and secrets", "lessons": [
+      {"id": "command-and-args", "title": "What a container runs", "docs": ["/docs/tasks/inject-data-application/define-command-argument-container/"]},
+      {"id": "env-variables", "title": "Environment variables", "docs": ["/docs/tasks/inject-data-application/define-environment-variable-container/"]},
+      {"id": "configmaps", "title": "ConfigMaps", "docs": ["/docs/concepts/configuration/configmap/"]},
+      {"id": "updating-config", "title": "Changing settings on a running app", "docs": ["/docs/concepts/configuration/configmap/", "/docs/tutorials/configuration/updating-configuration-via-a-configmap/"]},
+      {"id": "secrets", "title": "Secrets", "docs": ["/docs/concepts/configuration/secret/"]},
+      {"id": "downward-api", "title": "Telling a Pod about itself", "docs": ["/docs/concepts/workloads/pods/downward-api/"]}
+    ]},
+    {"id": "storage", "level": "intermediate", "title": "Storage", "lessons": [
+      {"id": "volumes", "title": "Volumes", "docs": ["/docs/concepts/storage/volumes/"]},
+      {"id": "emptydir-and-hostpath", "title": "emptyDir and hostPath", "docs": ["/docs/concepts/storage/volumes/"]},
+      {"id": "persistent-volumes", "title": "PersistentVolumes and claims", "docs": ["/docs/concepts/storage/persistent-volumes/"]},
+      {"id": "storage-classes", "title": "StorageClasses", "docs": ["/docs/concepts/storage/storage-classes/", "/docs/concepts/storage/dynamic-provisioning/"]},
+      {"id": "reclaim-and-access", "title": "Access modes and reclaiming", "docs": ["/docs/concepts/storage/persistent-volumes/"]},
+      {"id": "stateful-storage", "title": "A disk for each replica", "docs": ["/docs/concepts/workloads/controllers/statefulset/"]},
+      {"id": "volume-snapshots", "title": "Snapshots", "docs": ["/docs/concepts/storage/volume-snapshots/"]}
+    ]},
+    {"id": "scheduling", "level": "professional", "title": "Scheduling and resources", "lessons": [
+      {"id": "requests-and-limits", "title": "Requests and limits", "docs": ["/docs/concepts/configuration/manage-resources-containers/"]},
+      {"id": "qos-classes", "title": "Quality of service classes", "docs": ["/docs/concepts/workloads/pods/pod-qos/"]},
+      {"id": "limit-ranges", "title": "LimitRanges", "docs": ["/docs/concepts/policy/limit-range/"]},
+      {"id": "resource-quotas", "title": "ResourceQuotas", "docs": ["/docs/concepts/policy/resource-quotas/"]},
+      {"id": "node-selection", "title": "Choosing a node", "docs": ["/docs/concepts/scheduling-eviction/assign-pod-node/"]},
+      {"id": "affinity", "title": "Keeping Pods together or apart", "docs": ["/docs/concepts/scheduling-eviction/assign-pod-node/"]},
+      {"id": "taints-and-tolerations", "title": "Taints and tolerations", "docs": ["/docs/concepts/scheduling-eviction/taint-and-toleration/"]},
+      {"id": "topology-spread", "title": "Spreading across zones", "docs": ["/docs/concepts/scheduling-eviction/topology-spread-constraints/"]},
+      {"id": "priority-and-preemption", "title": "Priority and preemption", "docs": ["/docs/concepts/scheduling-eviction/pod-priority-preemption/"]},
+      {"id": "eviction", "title": "When a node runs short", "docs": ["/docs/concepts/scheduling-eviction/node-pressure-eviction/"]},
+      {"id": "drain-and-pdb", "title": "Draining a node safely", "docs": ["/docs/tasks/administer-cluster/safely-drain-node/", "/docs/concepts/workloads/pods/disruptions/"]}
+    ]},
+    {"id": "scaling", "level": "professional", "title": "Scaling", "lessons": [
+      {"id": "horizontal-autoscaling", "title": "Horizontal autoscaling", "docs": ["/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/"]},
+      {"id": "vertical-autoscaling", "title": "Vertical autoscaling", "docs": ["/docs/concepts/workloads/autoscaling/vertical-pod-autoscale/"]},
+      {"id": "node-autoscaling", "title": "Adding and removing nodes", "docs": ["/docs/concepts/cluster-administration/node-autoscaling/"]}
+    ]},
+    {"id": "security", "level": "professional", "title": "Security", "lessons": [
+      {"id": "api-access", "title": "Who may talk to the API", "docs": ["/docs/concepts/security/controlling-access/"]},
+      {"id": "kubeconfig-and-contexts", "title": "kubeconfig and contexts", "docs": ["/docs/concepts/configuration/organize-cluster-access-kubeconfig/"]},
+      {"id": "rbac-roles", "title": "Roles and RoleBindings", "docs": ["/docs/reference/access-authn-authz/rbac/"]},
+      {"id": "rbac-clusterroles", "title": "ClusterRoles", "docs": ["/docs/reference/access-authn-authz/rbac/"]},
+      {"id": "service-accounts", "title": "Service accounts", "docs": ["/docs/concepts/security/service-accounts/"]},
+      {"id": "security-context", "title": "Security contexts", "docs": ["/docs/tasks/configure-pod-container/security-context/"]},
+      {"id": "pod-security-standards", "title": "Pod Security Standards", "docs": ["/docs/concepts/security/pod-security-standards/", "/docs/concepts/security/pod-security-admission/"]},
+      {"id": "secrets-safety", "title": "Keeping Secrets safe", "docs": ["/docs/concepts/security/secrets-good-practices/", "/docs/tasks/administer-cluster/encrypt-data/"]},
+      {"id": "admission-control", "title": "Admission control and policies", "docs": ["/docs/reference/access-authn-authz/validating-admission-policy/", "/docs/reference/access-authn-authz/admission-controllers/"]},
+      {"id": "certificates", "title": "Certificates in a cluster", "docs": ["/docs/tasks/tls/managing-tls-in-a-cluster/", "/docs/reference/access-authn-authz/certificate-signing-requests/"]}
+    ]},
+    {"id": "operations", "level": "professional", "title": "Running a cluster", "lessons": [
+      {"id": "kubeadm", "title": "Building a cluster with kubeadm", "docs": ["/docs/reference/setup-tools/kubeadm/kubeadm-init/", "/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/"]},
+      {"id": "upgrades", "title": "Upgrades and version skew", "docs": ["/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/", "/releases/version-skew-policy/"]},
+      {"id": "etcd-backup", "title": "Backing up etcd", "docs": ["/docs/tasks/administer-cluster/configure-upgrade-etcd/"]},
+      {"id": "high-availability", "title": "No single point of failure", "docs": ["/docs/setup/production-environment/tools/kubeadm/high-availability/"]},
+      {"id": "logging", "title": "Logs", "docs": ["/docs/concepts/cluster-administration/logging/"]},
+      {"id": "monitoring", "title": "Metrics and monitoring", "docs": ["/docs/tasks/debug/debug-cluster/resource-usage-monitoring/", "/docs/tasks/debug/debug-cluster/resource-metrics-pipeline/"]},
+      {"id": "self-healing", "title": "How the cluster heals itself", "docs": ["/docs/concepts/architecture/self-healing/"]},
+      {"id": "troubleshooting", "title": "Finding the fault", "docs": ["/docs/tasks/debug/debug-cluster/", "/docs/tasks/debug/debug-application/debug-service/"]},
+      {"id": "api-versions", "title": "API versions and deprecation", "docs": ["/docs/reference/using-api/", "/docs/reference/using-api/deprecation-guide/"]}
+    ]},
+    {"id": "extending", "level": "professional", "title": "Building on Kubernetes", "lessons": [
+      {"id": "kustomize", "title": "Kustomize", "docs": ["/docs/tasks/manage-kubernetes-objects/kustomization/"]},
+      {"id": "custom-resources", "title": "Custom resources", "docs": ["/docs/concepts/extend-kubernetes/api-extension/custom-resources/", "/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/"]},
+      {"id": "operators", "title": "Operators", "docs": ["/docs/concepts/extend-kubernetes/operator/"]},
+      {"id": "finalizers", "title": "Finalizers", "docs": ["/docs/concepts/overview/working-with-objects/finalizers/"]},
+      {"id": "special-hardware", "title": "GPUs and special hardware", "docs": ["/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/", "/docs/concepts/resource-management/dynamic-resource-allocation/"]},
+      {"id": "production-checklist", "title": "Ready for real users", "docs": ["/docs/setup/production-environment/"]}
+    ]}
+  ]
+}

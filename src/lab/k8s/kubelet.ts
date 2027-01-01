@@ -285,6 +285,16 @@ export class Kubelet {
     const program = words.length && !isShell ? words[0].split('/').pop()! : '';
     const serverAnyway = img.kind !== 'shell' && (!words.length || [img.proc, 'nginx', 'redis-server', 'postgres', 'mysqld', 'httpd', 'docker-entrypoint.sh', '/agnhost', 'agnhost', 'apache2', 'fluent-bit'].includes(program) || (!x.spec.command && !isShell));
     const proc: Proc = { stop: () => {}, ignoresTerm: false };
+    if (program === 'stress') {
+      // stress counts in binary units: 250M is 250 MiB
+      const m = (words[words.indexOf('--vm-bytes') + 1] ?? '').match(/^(\d+)([KMG]?)/i);
+      const want = m ? +m[1] * 1024 ** ['', 'K', 'M', 'G'].indexOf(m[2].toUpperCase()) : 0;
+      const limit = bytes(x.spec.resources?.limits?.memory) || 0;
+      x.log += `stress: info: [1] dispatching hogs: 0 cpu, 0 io, 1 vm, 0 hdd\n`;
+      x.proc = proc;
+      if (limit && want > limit) this.c.clock.timer(900, () => { if (x.state === 'running' && x.proc === proc) { this.kill(p, x, 137, 'OOMKilled'); this.c.wake(); } });
+      return proc;
+    }
     if (serverAnyway) {
       const need = img.proc === 'postgres' ? ['POSTGRES_PASSWORD', 'POSTGRES_HOST_AUTH_METHOD'] : img.proc === 'mysqld' ? ['MYSQL_ROOT_PASSWORD', 'MYSQL_ALLOW_EMPTY_PASSWORD'] : [];
       if (need.length && !need.some((k) => x.env[k])) {

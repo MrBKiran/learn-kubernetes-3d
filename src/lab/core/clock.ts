@@ -1,11 +1,12 @@
 // Time in a lab. On the page it is the real clock. In a test it is a pretend one
 // that jumps ahead, so a lab that waits ten seconds is checked in an instant.
+// The page also jumps when the learner asks for a long wait, such as `sleep 360`.
 
-interface Timer { at: number; fn: () => void; n: number; }
+interface Timer { at: number; fn: () => void; n: number; handle?: ReturnType<typeof setTimeout>; }
 
 export class Clock {
   private pretend = 0; private queue: Timer[] = []; private n = 0; private ahead = 0;
-  private handles = new Set<ReturnType<typeof setTimeout>>(); private over = false;
+  private armed = new Set<Timer>(); private over = false;
   constructor(public fast = false, private start = Date.now()) {}
 
   now() { return this.fast ? this.start + this.pretend : Date.now() + this.ahead; }
@@ -15,18 +16,27 @@ export class Clock {
     if (!this.fast) return;
     this.ahead = this.start + this.pretend - Date.now(); this.fast = false;
     const rest = this.queue.sort((a, b) => a.at - b.at || a.n - b.n); this.queue = [];
-    for (const t of rest) this.timer(t.at - this.pretend, () => t.fn());
+    for (const t of rest) this.arm(t, t.at - this.pretend);
   }
+  /** Skips ahead on the page: everything due in the next `ms` happens at once, and the clock shows it. */
+  async skip(ms: number) {
+    if (this.fast) { await this.pass(ms); return; }
+    this.pretend = this.now() - this.start; this.fast = true;
+    for (const t of this.armed) { clearTimeout(t.handle); this.queue.push(t); }
+    this.armed.clear();
+    await this.pass(ms);
+    this.live();
+  }
+  private arm(t: Timer, ms: number) { this.armed.add(t); t.handle = setTimeout(() => { this.armed.delete(t); t.fn(); }, Math.max(0, ms)); }
   /** Ends everything that is still waiting, when a lab is closed. */
-  stop() { this.over = true; for (const h of this.handles) clearTimeout(h); this.handles.clear(); this.queue = []; }
+  stop() { this.over = true; for (const t of this.armed) clearTimeout(t.handle); this.armed.clear(); this.queue = []; }
 
   /** Something in the background that happens later. Returns a way to call it off. */
   timer(ms: number, fn: () => void): () => void {
     if (this.over) return () => {};
-    if (!this.fast) { const h = setTimeout(() => { this.handles.delete(h); fn(); }, ms); this.handles.add(h); return () => { this.handles.delete(h); clearTimeout(h); }; }
-    const t: Timer = { at: this.pretend + Math.max(0, ms), fn, n: this.n++ };
-    this.queue.push(t);
-    return () => { t.fn = () => {}; this.queue = this.queue.filter((x) => x !== t); };
+    const t: Timer = { at: this.now() - this.start + Math.max(0, ms), fn, n: this.n++ };
+    if (this.fast) this.queue.push(t); else this.arm(t, ms);
+    return () => { t.fn = () => {}; clearTimeout(t.handle); this.armed.delete(t); this.queue = this.queue.filter((x) => x !== t); };
   }
   /** A wait in the background: time has to pass some other way for it to end. */
   later(ms: number) { return new Promise<void>((done) => { this.timer(ms, done); }); }

@@ -20,9 +20,17 @@ export class LabRun<S extends Sim = Sim> {
 
   /** Gets the lab ready in no time: its own setup, then the answers of the tasks that were done before. */
   async prepare(done = 0) {
+    // a lab opens on a program that has settled, after its setup and after every task that is replayed
+    await this.clock.pass(20_000);
     for (const line of this.lab.setup ?? []) await this.type(line);
-    this.shell.ran.length = 0;
-    for (const t of this.lab.tasks.slice(0, done)) { await this.answer(t); this.next(); }
+    await this.clock.pass(30_000);
+    this.shell.ran.length = 0; this.opened.length = 0;
+    for (const [i, t] of this.lab.tasks.slice(0, done).entries()) {
+      await this.answer(t);
+      let r = await this.check(i);
+      for (let k = 0; k < 60 && r !== true; k++) { await this.clock.pass(1000); r = await this.check(i); }
+      this.next();
+    }
     this.shell.history = [];
   }
 

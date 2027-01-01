@@ -20,6 +20,7 @@ export function admit(api: Api, o: Obj, r: Res, op: 'CREATE' | 'UPDATE', old?: O
     }
   }
   if (op === 'CREATE') quota(api, o, r);
+  if (op === 'CREATE' && (r.kind === 'PersistentVolumeClaim' || r.kind === 'PersistentVolume')) o.metadata.finalizers = [...new Set([...(o.metadata.finalizers ?? []), r.kind === 'PersistentVolume' ? 'kubernetes.io/pv-protection' : 'kubernetes.io/pvc-protection'])];
   policies(api, o, r, op, old);
   if (r.kind === 'PersistentVolumeClaim' && op === 'CREATE' && o.spec.storageClassName === undefined) {
     const def = api.list('StorageClass').find((s) => s.metadata.annotations?.['storageclass.kubernetes.io/is-default-class'] === 'true');

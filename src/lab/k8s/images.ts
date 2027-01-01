@@ -40,6 +40,10 @@ export const IMAGES: Record<string, Image> = {
   'registry.k8s.io/e2e-test-images/jessie-dnsutils': img('shell', '1.7 1.3', [], 'sh', 6, { tools: ['nslookup', 'curl', 'wget'] }),
   'registry.k8s.io/e2e-test-images/agnhost': img('server', '2.53 2.40 2.39', [8080, 9376], 'agnhost', 14, { tools: ['curl', 'nslookup', 'wget', 'nc'] }),
   'registry.k8s.io/pause': img('server', '3.10 3.9', [], 'pause', 1),
+  'registry.k8s.io/etcd': img('server', '3.6.6-0', [2379], 'etcd', 60),
+  'registry.k8s.io/kube-apiserver': img('server', 'v1.38.0', [6443], 'kube-apiserver', 30),
+  'registry.k8s.io/kube-controller-manager': img('server', 'v1.38.0', [10257], 'kube-controller-manager', 26),
+  'registry.k8s.io/kube-scheduler': img('server', 'v1.38.0', [10259], 'kube-scheduler', 22),
   'registry.k8s.io/coredns/coredns': img('server', 'v1.13.1', [53], 'coredns', 14),
   'registry.k8s.io/kube-proxy': img('server', 'v1.38.0', [], 'kube-proxy', 18),
   'docker.io/kindest/kindnetd': img('server', 'v20250512', [], 'kindnetd', 12),
@@ -50,6 +54,7 @@ export const IMAGES: Record<string, Image> = {
   perl: img('shell', 'latest 5.34.0 5.40', [], 'perl', 20),
   python: img('shell', 'latest 3.14 3.13 3.14-alpine', [], 'python3', 20),
   'bitnami/kubectl': img('shell', 'latest', [], 'sh', 20),
+  'polinux/stress': img('shell', 'latest', [], 'sh', 2),
   'ghcr.io/example/shop-api': img('http', '1.0 1.1 2.0', [8080], 'server', 34, { tools: ['curl', 'wget'], user: 1000 }),
 };
 

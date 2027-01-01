@@ -125,7 +125,7 @@ export function kustomize(fs: Files, dir: string, shown: string): Obj[] {
       Object.assign(target, merge(target, patch));
     }
   }
-  for (const r of k.replicas ?? []) for (const o of objs) if (o.metadata.name === r.name && o.spec) o.spec.replicas = r.count;
+  for (const r of k.replicas ?? []) for (const o of objs) if (o.metadata.name === r.name && o.spec && ['Deployment', 'ReplicaSet', 'StatefulSet'].includes(o.kind)) o.spec.replicas = r.count;
   const eachPod = (f: (spec: any) => void) => { for (const o of objs) { const spec = o.kind === 'Pod' ? o.spec : o.kind === 'CronJob' ? o.spec.jobTemplate.spec.template.spec : o.spec?.template?.spec; if (spec) f(spec); } };
   for (const im of k.images ?? []) eachPod((spec) => { for (const c of [...(spec.initContainers ?? []), ...spec.containers]) { const colon = c.image.lastIndexOf(':'); const [repo, tag] = colon > c.image.lastIndexOf('/') ? [c.image.slice(0, colon), c.image.slice(colon + 1)] : [c.image, '']; if (repo === im.name) c.image = `${im.newName ?? repo}${im.newTag ?? tag ? `:${im.newTag ?? tag}` : ''}`; } });
   const prefix = k.namePrefix ?? ''; const suffix = k.nameSuffix ?? '';

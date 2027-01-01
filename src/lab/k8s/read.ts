@@ -240,6 +240,12 @@ export async function logs(r: Run) {
       const mark = (t: string) => (head ? t.replace(/^(?=.)/gm, head) : t);
       if (!pod.spec.nodeName) throw new Stop(`Error from server (BadRequest): pod ${pod.metadata.name} is not scheduled on a node yet`);
       if (r.c.stopped.has(pod.spec.nodeName)) throw new Stop(`Error from server: Get "https://${r.c.nodeIP(pod.spec.nodeName)}:10250/containerLogs/${pod.metadata.namespace}/${pod.metadata.name}/${name}": dial tcp ${r.c.nodeIP(pod.spec.nodeName)}:10250: connect: no route to host`);
+      const own = r.c.logs.get(pod.metadata.uid!);
+      if (own !== undefined && !x) {
+        if (previous) throw new Stop(`Error from server (BadRequest): previous terminated container "${name}" in pod "${pod.metadata.name}" not found`);
+        r.cx.out(mark(cut(own)));
+        continue;
+      }
       if (previous) {
         if (!x || !x.restarts) throw new Stop(`Error from server (BadRequest): previous terminated container "${name}" in pod "${pod.metadata.name}" not found`);
         r.cx.out(mark(cut(x.state === 'running' || x.state === 'terminated' ? x.prevLog : x.prevLog || x.log)));
@@ -271,9 +277,12 @@ export function explain(r: Run) {
   const [head, ...rest] = path.split('.');
   const res = resource(r, PLURAL[head] ?? head);
   const key = [res.plural, ...rest].join('.');
-  const text = EXPLAIN[key];
+  // keys ending in * hold what --recursive prints
+  const deep = has(r.a, 'recursive');
+  const text = EXPLAIN[deep ? `${key}*` : key];
   if (text) { r.cx.out(text); return 0; }
-  const known = Object.keys(EXPLAIN).filter((k) => k === res.plural || k.startsWith(`${res.plural}.`));
+  if (deep && EXPLAIN[key]) throw new Stop(`This lab does not keep the whole tree under ${key}, because it is very long.\nLeave out --recursive, or ask for a smaller field such as deployment.spec.strategy.`);
+  const known = Object.keys(EXPLAIN).filter((k) => !k.endsWith('*') && (k === res.plural || k.startsWith(`${res.plural}.`)));
   throw new Stop(known.length ? `This lab keeps the explain text of the fields learners ask about most, and ${key} is not one of them.\nTry one of: ${known.join('  ')}` : `This lab does not keep explain text for ${res.plural}. A real cluster explains every kind of object.`);
 }
 

@@ -7,13 +7,16 @@ import type { KubeSim } from './index';
 import { nodeStatus, podRows } from './print';
 import type { Obj } from './util';
 
-const PAINTS = ['blue', 'orange', 'teal', 'plum', 'green', 'red', 'yellow', 'sky'];
+// red is kept for things that are wrong
+const PAINTS = ['blue', 'teal', 'plum', 'green', 'sky', 'slate', 'sand', 'orange'];
+// the names learners meet most get the calmest colours
+const KNOWN: Record<string, string> = { web: 'blue', api: 'teal', db: 'plum', app: 'sky', cache: 'green' };
 const hash = (s: string) => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
 const short = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 /** The workload a Pod belongs to, so that its copies share a colour. */
 const family = (p: Obj) => p.metadata.labels?.app ?? p.metadata.labels?.run ?? p.metadata.ownerReferences?.[0]?.name.replace(/-[a-z0-9]{8,10}$/, '') ?? p.metadata.name;
-export const paintFor = (name: string) => PAINTS[hash(name) % PAINTS.length];
+export const paintFor = (name: string) => KNOWN[name] ?? PAINTS[hash(name) % PAINTS.length];
 /** "web-7d9f8c6b5-k2x4q" becomes "web-k2x4q" */
 const nick = (p: Obj) => p.metadata.name.replace(/-[a-z0-9]{8,10}(?=-[a-z0-9]{5}$)/, '');
 

@@ -44,11 +44,19 @@ const printWarnings = (r: Run) => { for (const w of r.c.api.warnings.splice(0)) 
 /** Prints an API error the way kubectl does for a file, and reports failure. */
 function failed(r: Run, e: unknown, verb: string, file: string) {
   if (!(e instanceof ApiError)) throw e;
-  if (e.reason === 'Invalid' || (e.reason === 'BadRequest' && /^resource mapping/.test(e.message))) r.cx.err(e.reason === 'Invalid' ? `${e.message}\n` : `error: ${e.message}\n`);
+  if (e.reason === 'Invalid' || (e.reason === 'BadRequest' && /^resource mapping/.test(e.message))) r.cx.err(e.reason === 'Invalid' ? `${e.message}\n` : `error: ${e.message.replace('namespace: "" :', `namespace: "" from "${file}":`)}\n`);
   else r.cx.err(e.line(`error when ${verb} "${file}": `));
 }
 
 // ---------------------------------------------------------------- create, run
+
+/** A JSON merge patch: maps are merged, null removes, everything else replaces. */
+export function mergePatch(a: any, b: any): any {
+  if (!isMap(b)) return b;
+  const out: any = isMap(a) ? { ...a } : {};
+  for (const [k, v] of Object.entries(b)) { if (v === null) delete out[k]; else out[k] = mergePatch(out[k], v); }
+  return out;
+}
 
 export function create(r: Run) {
   const words = r.a.pos.slice(1);
@@ -99,7 +107,12 @@ export async function run(r: Run) {
   const name = r.a.pos[1];
   if (!name) throw new Stop('error: NAME is required for run\nSee \'kubectl run -h\' for help and examples');
   const dry = dryRunOf(r);
-  const pod = podFromRun(r, name);
+  let pod = podFromRun(r, name);
+  const over = get(r.a, 'overrides');
+  if (over) {
+    try { pod = mergePatch(pod, JSON.parse(over)); }
+    catch { throw new Stop('error: Invalid JSON Patch'); }
+  }
   const attach = has(r.a, 'i', 'stdin') || has(r.a, 'attach');
   const remove = has(r.a, 'rm');
   if (remove && !attach) throw new Stop('error: --rm should only be used for attached containers');
@@ -372,7 +385,7 @@ export function patch(r: Run) {
     must(r.c.api, r.user, 'patch', w.res, r.ns, w.name);
     let next = copy(live);
     if (type === 'json') { if (!Array.isArray(body)) throw new Stop('error: the patch of type json must be a list of operations'); for (const op of body) jsonPatch(next, op); }
-    else if (type === 'merge') { const merge = (a: any, b: any): any => { if (!isMap(b)) return b; const out: any = isMap(a) ? { ...a } : {}; for (const [k, v] of Object.entries(b)) { if (v === null) delete out[k]; else out[k] = merge(out[k], v); } return out; }; next = merge(next, body); }
+    else if (type === 'merge') next = mergePatch(next, body);
     else {
       if (w.res.custom) throw new Stop(`Error from server (UnsupportedMediaType): application/strategic-merge-patch+json is not supported by ${groupPlural(w.res)}; use --type=merge`);
       next = strategicMerge(next, body);

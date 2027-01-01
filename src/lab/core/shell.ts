@@ -13,6 +13,8 @@ export interface Ctx {
   sleep(ms: number): Promise<void>;
   /** holds the terminal until Ctrl+C, like a program in the foreground */
   hold(): Promise<void>;
+  /** like hold, for a program that keeps printing what arrives; tick is called now and then */
+  follow(tick: () => void): Promise<void>;
   /** waits for something, or for Ctrl+C, whichever is first; tells which */
   wait(p: Promise<unknown>): Promise<'done' | 'stopped'>;
   /** Shows text that the next call replaces, like a progress display. The last one stays. */
@@ -201,6 +203,12 @@ export class Shell {
           sh: this, fs: this.fs, stdin, env: { ...this.env, ...extra }, piped: piped || to !== undefined, out: (s) => write(s, 'out'), err: (s) => write(s, 'err'),
           live: (s) => { live = s; if (to === undefined && !piped) print(s, 'live'); },
           sleep: (ms) => this.wait(ms), hold: () => (this.clock.fast && !this.o.behind ? (this.beside() ? this.clock.pass(11_000) : Promise.resolve()) : this.halt()), wait: (x) => this.either(x),
+          follow: async (tick) => {
+            // a container's program runs beside everything else, so it can keep looking
+            if (!this.o.behind) { await c.hold(); tick(); return; }
+            const stop = this.halt();
+            while (!this.stopped) { await Promise.race([this.clock.later(1000), stop]); if (!this.stopped) tick(); }
+          },
         };
         code = (await cmd(argv.slice(1), c)) ?? 0;
         if (live) { const last = live; settle(); if (to !== undefined || piped) print(last, 'err'); }
@@ -422,7 +430,32 @@ export const FILE_COMMANDS: Record<string, Command> = {
   mv: (args, c) => { const { rest } = flags(args); const to = rest.pop(); if (!to || !rest.length) { c.err('mv: missing file operand\n'); return 1; } for (const n of rest) { const p = c.sh.path(n); const dst = c.sh.path(to); const into = c.fs.isDir(dst) ? join(dst, base(p)) : dst; if (!c.fs.has(p)) { c.err(`mv: can't rename '${n}': ${NO}\n`); return 1; } const why = c.sh.deny(into) || c.sh.deny(p); if (why) { c.err(`mv: can't rename '${n}': ${why}\n`); return 1; } copyInto(c.fs, p, c.fs, into); c.fs.remove(p); } return 0; },
   grep: (args, c) => { const { f, rest } = flags(args); const pat = rest.shift(); if (pat === undefined) { c.err('Usage: grep [-ivnc] PATTERN [FILE]...\n'); return 2; } const t = input(rest, c, 'grep'); if (t === null) return 2; let re: RegExp; try { re = new RegExp(f.has('F') ? pat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : pat, f.has('i') ? 'i' : ''); } catch { re = new RegExp(pat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); } const hits = (t ? t.replace(/\n$/, '').split('\n') : []).map((l, i) => [l, i + 1] as const).filter(([l]) => re.test(l) !== f.has('v')); if (f.has('c')) c.out(`${hits.length}\n`); else if (!f.has('q')) c.out(hits.map(([l, i]) => `${f.has('n') ? `${i}:` : ''}${l}\n`).join('')); return hits.length ? 0 : 1; },
   head: (args, c) => { const { n, files } = count(args); const t = input(files, c, 'head'); if (t === null) return 1; if (t) c.out(t.replace(/\n$/, '').split('\n').slice(0, n).map((l) => `${l}\n`).join('')); return 0; },
-  tail: async (args, c) => { const { n, files } = count(args.filter((x) => x !== '-f')); const t = input(files, c, 'tail'); if (t === null) return 1; if (t) c.out(t.replace(/\n$/, '').split('\n').slice(-n).map((l) => `${l}\n`).join('')); if (args.includes('-f')) await c.hold(); return 0; },
+  tail: async (args, c) => {
+    // -F is -f that also waits for the file to appear
+    const follow = args.includes('-f') || args.includes('-F');
+    const { n, files } = count(args.filter((x) => x !== '-f' && x !== '-F'));
+    if (args.includes('-F') && files.length === 1) {
+      const path = c.sh.path(files[0]);
+      let seen = '';
+      const show = () => { const now = c.fs.read(path) ?? ''; if (now.length > seen.length) c.out(seen ? now.slice(seen.length) : now.replace(/\n$/, '').split('\n').slice(-n).map((l) => `${l}\n`).join('')); seen = now; };
+      show();
+      await c.follow(show);
+      return 0;
+    }
+    const t = input(files, c, 'tail'); if (t === null) return 1;
+    if (t) c.out(t.replace(/\n$/, '').split('\n').slice(-n).map((l) => `${l}\n`).join(''));
+    if (follow) await c.hold();
+    return 0;
+  },
+  base64: (args, c) => {
+    const { f, rest } = flags(args.map((x) => (x === '--decode' ? '-d' : x)));
+    const t = input(rest, c, 'base64'); if (t === null) return 1;
+    if (f.has('d')) {
+      try { c.out(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g, '')), (x) => x.charCodeAt(0)))); }
+      catch { c.err('base64: invalid input\n'); return 1; }
+    } else c.out(`${btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/(.{76})/g, '$1\n').replace(/\n$/, '')}\n`);
+    return 0;
+  },
   wc: (args, c) => { const { f, rest } = flags(args); const t = input(rest, c, 'wc'); if (t === null) return 1; const l = (t.match(/\n/g) ?? []).length; const w = t.split(/\s+/).filter(Boolean).length; const which = [f.has('l') && l, f.has('w') && w, f.has('c') && t.length].filter((x) => x !== false); const n = (which.length ? which : [l, w, t.length]).join(' '); c.out(`${n}${rest[0] ? ` ${rest[0]}` : ''}\n`); return 0; },
   sort: (args, c) => { const { f, rest } = flags(args); const t = input(rest, c, 'sort'); if (t === null) return 1; let l = t.replace(/\n$/, '').split('\n').sort(); if (f.has('n')) l.sort((a, b) => parseFloat(a) - parseFloat(b)); if (f.has('r')) l.reverse(); if (f.has('u')) l = [...new Set(l)]; c.out(l.map((x) => `${x}\n`).join('')); return 0; },
   uniq: (args, c) => { const { f, rest } = flags(args); const t = input(rest, c, 'uniq'); if (t === null) return 1; const out: [string, number][] = []; for (const l of t.replace(/\n$/, '').split('\n')) { const p = out[out.length - 1]; if (p && p[0] === l) p[1]++; else out.push([l, 1]); } c.out(out.map(([l, n]) => `${f.has('c') ? `${String(n).padStart(7)} ` : ''}${l}\n`).join('')); return 0; },
@@ -434,7 +467,10 @@ export const FILE_COMMANDS: Record<string, Command> = {
   printenv: (a, c) => { if (!a.length) { c.out(Object.entries(c.env).map(([k, v]) => `${k}=${v}\n`).join('')); return 0; } if (c.env[a[0]] === undefined) return 1; c.out(`${c.env[a[0]]}\n`); return 0; },
   export: (a, c) => { for (const x of a) { const i = x.indexOf('='); if (i > 0) c.sh.env[x.slice(0, i)] = x.slice(i + 1); } },
   unset: (a, c) => { for (const x of a) delete c.sh.env[x]; },
-  sleep: async (a, c) => { if (a[0] === 'infinity') { await c.sh.halt(); return 0; } const n = parseFloat(a[0]) * ({ m: 60, h: 3600, d: 86400 }[a[0]?.slice(-1)] ?? 1); await c.sleep((n || 0) * 1000); return 0; },
+  sleep: async (a, c) => { if (a[0] === 'infinity') { await c.sh.halt(); return 0; } const n = parseFloat(a[0]) * ({ m: 60, h: 3600, d: 86400 }[a[0]?.slice(-1)] ?? 1); const ms = (n || 0) * 1000;
+    // a long wait at your own terminal is skipped: the lab's clock jumps, and everything due happens
+    if (!c.sh.o.behind && !c.sh.clock.fast && ms >= 20_000) { c.err(`(the lab's clock jumps ahead ${Math.round(ms / 1000)} seconds, so you do not have to wait)\n`); await c.sh.clock.skip(ms); return 0; }
+    await c.sleep(ms); return 0; },
   date: (_, c) => c.out(`${new Date(c.sh.clock.now()).toUTCString().replace(/^(\w+), (\d+) (\w+) (\d+) ([\d:]+) GMT$/, (_m, w, d, mo, y, t) => `${w} ${mo} ${String(+d).padStart(2)} ${t} UTC ${y}`)}\n`),
   true: () => 0, ':': () => 0, false: () => 1,
   clear: (_, c) => c.sh.onClear(),

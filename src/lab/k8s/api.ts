@@ -45,6 +45,8 @@ export class Api {
     if (!r) throw new ApiError('BadRequest', `resource mapping not found for name: "${o.metadata?.name ?? ''}" namespace: "" : no matches for kind "${o.kind}" in version "${o.apiVersion ?? ''}"\nensure CRDs are installed first`);
     const crd = r.custom ? this.crdFor(r) : undefined;
     const version = (o.apiVersion ?? '').split('/')[1] ?? 'v1';
+    const also = r.kind === 'HorizontalPodAutoscaler' && version === 'v1';
+    if (!r.custom && version !== r.version && !also) throw new ApiError('BadRequest', `resource mapping not found for name: "${o.metadata?.name ?? ''}" namespace: "" : no matches for kind "${o.kind}" in version "${o.apiVersion ?? ''}"\nensure CRDs are installed first`);
     if (r.custom && !crd?.spec.versions.some((v: any) => v.name === version && v.served !== false)) throw new ApiError('BadRequest', `no matches for kind "${o.kind}" in version "${o.apiVersion}"`);
     return r;
   }
@@ -161,6 +163,8 @@ export class Api {
     // The stored object keeps its identity, so that whoever holds it sees the change.
     for (const k of Object.keys(old)) if (!(k in o)) delete old[k];
     Object.assign(old, o);
+    // an object that was only waiting for its finalizers goes with the last of them
+    if (old.metadata.deletionTimestamp && !old.metadata.finalizers?.length && !['Pod', 'Namespace'].includes(r.kind)) this.remove(this.key(r.kind, old.metadata.namespace, old.metadata.name), old, r);
     this.changed();
     return { obj: old, changed: true };
   }
@@ -221,6 +225,8 @@ export function defaults(_api: Api, o: Obj, old?: Obj) {
     case 'Pod': o.spec = sp; if (!old) podDefaults(sp); break;
     case 'Deployment': o.spec = sp; sp.replicas ??= 1; sp.revisionHistoryLimit ??= 10; sp.progressDeadlineSeconds ??= 600; sp.strategy ??= {}; sp.strategy.type ??= 'RollingUpdate'; if (sp.strategy.type === 'RollingUpdate') { sp.strategy.rollingUpdate ??= {}; sp.strategy.rollingUpdate.maxSurge ??= '25%'; sp.strategy.rollingUpdate.maxUnavailable ??= '25%'; } break;
     case 'ReplicaSet': o.spec = sp; sp.replicas ??= 1; break;
+    // autoscaling/v1 names one CPU figure; keep it in the shape of v2
+    case 'HorizontalPodAutoscaler': if (sp.targetCPUUtilizationPercentage !== undefined) { sp.metrics = [{ type: 'Resource', resource: { name: 'cpu', target: { type: 'Utilization', averageUtilization: sp.targetCPUUtilizationPercentage } } }]; delete sp.targetCPUUtilizationPercentage; o.apiVersion = 'autoscaling/v2'; o.spec = sp; } break;
     case 'StatefulSet': o.spec = sp; sp.replicas ??= 1; sp.podManagementPolicy ??= 'OrderedReady'; sp.updateStrategy ??= { type: 'RollingUpdate', rollingUpdate: { partition: 0 } }; sp.revisionHistoryLimit ??= 10; break;
     case 'DaemonSet': o.spec = sp; sp.updateStrategy ??= { type: 'RollingUpdate', rollingUpdate: { maxUnavailable: 1, maxSurge: 0 } }; sp.revisionHistoryLimit ??= 10; break;
     case 'Job': o.spec = sp; sp.parallelism ??= 1; sp.completions ??= sp.completionMode === 'Indexed' ? sp.completions : 1; sp.backoffLimit ??= 6; sp.completionMode ??= 'NonIndexed'; sp.suspend ??= false; break;
@@ -243,7 +249,7 @@ export function defaults(_api: Api, o: Obj, old?: Obj) {
 /** Fields that exist, for the few places where a typing mistake is likely. */
 const KNOWN: Record<string, string[]> = {
   top: ['apiVersion', 'kind', 'metadata', 'spec', 'status', 'data', 'stringData', 'binaryData', 'type', 'immutable', 'rules', 'roleRef', 'subjects', 'aggregationRule', 'provisioner', 'parameters', 'reclaimPolicy', 'volumeBindingMode', 'allowVolumeExpansion', 'mountOptions', 'value', 'globalDefault', 'description', 'preemptionPolicy', 'handler', 'automountServiceAccountToken', 'secrets', 'imagePullSecrets', 'driver', 'deletionPolicy', 'addressType', 'endpoints', 'ports', 'revision', 'template', 'scheduling', 'overhead', 'allowedTopologies', 'source', 'files'],
-  metadata: ['name', 'namespace', 'labels', 'annotations', 'generateName', 'uid', 'resourceVersion', 'creationTimestamp', 'generation', 'ownerReferences', 'finalizers', 'deletionTimestamp', 'managedFields'],
+  metadata: ['name', 'namespace', 'labels', 'annotations', 'generateName', 'uid', 'resourceVersion', 'creationTimestamp', 'generation', 'ownerReferences', 'finalizers', 'deletionTimestamp', 'deletionGracePeriodSeconds', 'selfLink', 'managedFields'],
   deployment: ['replicas', 'selector', 'template', 'strategy', 'minReadySeconds', 'revisionHistoryLimit', 'paused', 'progressDeadlineSeconds'],
   pod: ['containers', 'initContainers', 'ephemeralContainers', 'volumes', 'restartPolicy', 'terminationGracePeriodSeconds', 'activeDeadlineSeconds', 'dnsPolicy', 'dnsConfig', 'nodeSelector', 'serviceAccountName', 'serviceAccount', 'automountServiceAccountToken', 'nodeName', 'hostNetwork', 'hostPID', 'hostIPC', 'shareProcessNamespace', 'securityContext', 'imagePullSecrets', 'hostname', 'subdomain', 'affinity', 'schedulerName', 'tolerations', 'hostAliases', 'priorityClassName', 'priority', 'readinessGates', 'runtimeClassName', 'enableServiceLinks', 'preemptionPolicy', 'overhead', 'topologySpreadConstraints', 'setHostnameAsFQDN', 'os', 'hostUsers', 'schedulingGates', 'resourceClaims', 'resources'],
   container: ['name', 'image', 'command', 'args', 'workingDir', 'ports', 'envFrom', 'env', 'resources', 'resizePolicy', 'restartPolicy', 'restartPolicyRules', 'volumeMounts', 'volumeDevices', 'livenessProbe', 'readinessProbe', 'startupProbe', 'lifecycle', 'terminationMessagePath', 'terminationMessagePolicy', 'imagePullPolicy', 'securityContext', 'stdin', 'stdinOnce', 'tty'],

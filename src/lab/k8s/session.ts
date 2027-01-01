@@ -176,7 +176,9 @@ export async function exec(r: Run) {
     return 0;
   }
   if (!isShell && !probe.commands[argv[0]]) throw missing(argv[0]);
-  const done = await r.c.kubelet.exec(pod, x, argv);
+  // a command inside may have to wait, for instance for an address that never answers
+  let done = { code: 130, out: '' };
+  await r.cx.wait(r.c.kubelet.exec(pod, x, argv).then((d) => { done = d; }));
   r.cx.out(done.out);
   if (done.code) r.cx.err(`command terminated with exit code ${done.code}\n`);
   r.c.wake();
@@ -204,7 +206,7 @@ export async function interactive(r: Run, made: Obj, remove: boolean): Promise<n
   const shellOnly = words.length ? /(^|\/)(ba)?sh$/.test(words[0]) && words.length === 1 : image?.kind === 'shell';
   const now = () => r.c.api.get('Pod', ns, name);
   const state = () => { const p = now(); return p ? p.status?.containerStatuses?.[0]?.state : undefined; };
-  const drop = () => { const p = now(); if (!p) return; r.c.api.delete(p, { grace: 1 }); r.cx.sh.onOut(`pod "${name}" deleted from ${ns} namespace\n`, 'out'); r.c.wake(); };
+  const drop = () => { const p = now(); if (!p) return; r.c.api.delete(p, { force: true }); r.cx.sh.onOut(`pod "${name}" deleted from ${ns} namespace\n`, 'out'); r.c.wake(); };
   r.c.wake();
   const started = await waitFor(r, () => { const s = state(); return !!(s?.running || s?.terminated); }, 40_000);
   if (!started) {
@@ -218,11 +220,15 @@ export async function interactive(r: Run, made: Obj, remove: boolean): Promise<n
     openShell(r, now()!, spec.name, words[0] ?? 'sh', () => { if (remove) drop(); else r.cx.sh.onOut(`Session ended, resume using 'kubectl attach ${name} -c ${spec.name} -i -t' command when the pod is running\n`, 'out'); });
     return 0;
   }
-  await waitFor(r, () => !!state()?.terminated, 60_000);
+  // with the default restart policy the container is started again at once, so a restart counts as the end too
+  const status = () => now()?.status?.containerStatuses?.[0];
+  await waitFor(r, () => !!state()?.terminated || (status()?.restartCount ?? 0) > 0, 60_000);
   const x = r.c.kubelet.rt(now()!)?.containers[0];
-  r.cx.out(x?.log || x?.prevLog || '');
-  const code = state()?.terminated?.exitCode ?? 0;
-  if (code) r.cx.err(`pod ${ns}/${name} terminated (${state()?.terminated?.reason})\n`);
+  const again = (status()?.restartCount ?? 0) > 0;
+  r.cx.out((again ? x?.prevLog : x?.log) || x?.log || x?.prevLog || '');
+  const end = again ? status()?.lastState?.terminated : state()?.terminated;
+  const code = end?.exitCode ?? 0;
+  if (code) r.cx.err(`pod ${ns}/${name} terminated (${end?.reason})\n`);
   if (remove) drop();
   return code;
 }
