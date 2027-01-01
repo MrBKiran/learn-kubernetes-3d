@@ -168,7 +168,7 @@ div.practise { display: grid; gap: 0.6rem; justify-items: start; padding-top: 1r
 .lab-work { grid-column: 1; grid-row: 3; min-height: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); background: var(--code); }
 .w-term, .w-side { min-width: 0; min-height: 0; position: relative; }
 .w-side { border-left: 1px solid rgb(255 255 255 / 0.12); }
-.term { position: absolute; inset: 0; color: var(--code-ink); font: 480 0.875rem/1.55 var(--mono); }
+.term { position: absolute; inset: 0; color-scheme: dark; color: var(--code-ink); font: 480 0.875rem/1.55 var(--mono); }
 .term-scroll { position: absolute; inset: 0; overflow-y: auto; padding: 0.7rem 0.9rem 0.9rem; scrollbar-width: thin; }
 .term pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
 .term pre.table { white-space: pre; overflow-x: auto; scrollbar-width: thin; }
@@ -219,7 +219,7 @@ div.practise { display: grid; gap: 0.6rem; justify-items: start; padding-top: 1r
 .home { position: relative; pointer-events: none; } /* the yard behind it takes the pointer */
 .contents, .foot { pointer-events: auto; }
 .hero { position: relative; height: min(100svh, 60rem); pointer-events: none; }
-.hero-text { position: absolute; left: clamp(1.25rem, 5vw, 5rem); bottom: clamp(1.75rem, 6vh, 4.5rem); max-width: 34rem; pointer-events: auto; }
+.hero-text { position: absolute; left: clamp(1.25rem, 5vw, 5rem); right: 1.25rem; bottom: clamp(1.75rem, 6vh, 4.5rem); max-width: 34rem; pointer-events: auto; }
 .hero h1 { font-size: clamp(2.3rem, 4.6vw, 4rem); font-weight: 800; font-stretch: 116%; line-height: 0.99; letter-spacing: -0.025em; text-wrap: balance; }
 .hero p { margin: 1rem 0 1.5rem; font-size: 1.125rem; line-height: 1.5; max-width: 33rem; }
 .start { display: inline-block; padding: 0.85rem 1.35rem; border-radius: 4px; background: var(--blue); color: var(--blue-ink); font-weight: 680; text-decoration: none; }
